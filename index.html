@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>عقد بيع</title>
+    <meta name="theme-color" content="#1e293b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #1e293b;
+            --accent-color: #2563eb;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #0f172a;
+            --border-color: #cbd5e1;
+            --danger-color: #dc2626;
+            --success-color: #16a34a;
+            --warning-color: #d97706;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding: 10px; }
+        .container { max-width: 100%; margin: 0 auto; }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-btns { display: flex; gap: 8px; }
+
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            background: white;
+            padding: 10px 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            gap: 5px;
+        }
+        .step { flex: 1; text-align: center; font-weight: bold; font-size: 11px; color: #94a3b8; }
+        .step.active { color: var(--accent-color); }
+        .step.completed { color: var(--success-color); }
+
+        .form-section {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border-top: 4px solid var(--accent-color);
+            display: none;
+        }
+        .form-section.active { display: block; }
+
+        .section-title { font-size: 16px; font-weight: bold; color: var(--primary-color); margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid var(--border-color); }
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media(min-width: 600px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+        .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+        label { font-size: 13px; font-weight: bold; color: #475569; }
+        label.req::after { content: " *"; color: var(--danger-color); }
+        input, select { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; width: 100%; }
+
+        .client-photo-uploader {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            padding: 10px;
+            border: 1px dashed var(--accent-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .photo-preview-box {
+            width: 75px; height: 90px; border: 1px solid var(--border-color); border-radius: 6px;
+            background: #e2e8f0; display: flex; align-items: center; justify-content: center;
+            background-size: cover; background-position: center; color: #64748b; font-size: 11px; text-align: center;
+        }
+
+        .batch-uploader-box {
+            background: #eff6ff;
+            border: 2px dashed #2563eb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .item-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+        .btn-remove-item { background-color: var(--danger-color); color: white; border: none; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+
+        .docs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+        @media(min-width: 600px) { .docs-grid { grid-template-columns: repeat(4, 1fr); } }
+        
+        .doc-card { border: 1px solid var(--border-color); border-radius: 6px; background: #f8fafc; display: flex; flex-direction: column; overflow: hidden; }
+        .doc-preview { height: 95px; background-color: #e2e8f0; display: flex; align-items: center; justify-content: center; cursor: pointer; background-size: contain; background-repeat: no-repeat; background-position: center; }
+        .doc-preview span { color: #64748b; font-size: 11px; }
+        .doc-label { padding: 6px; color: white; text-align: center; font-weight: bold; font-size: 12px; }
+
+        .bg-blue { background-color: #2563eb; }
+        .bg-green { background-color: #16a34a; }
+        .bg-teal { background-color: #0d9488; }
+        .bg-red { background-color: #e11d48; }
+
+        .file-input { display: none; }
+
+        .nav-actions { display: flex; gap: 10px; align-items: center; margin-top: 15px; justify-content: space-between; }
+        .btn { padding: 11px 16px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+        .btn-primary { background-color: var(--accent-color); color: white; }
+        .btn-secondary { background-color: #64748b; color: white; }
+        .btn-success { background-color: var(--success-color); color: white; flex: 1; }
+        .btn-warning { background-color: var(--warning-color); color: white; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
+
+        #authOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f172a; display: flex; align-items: center; justify-content: center; z-index: 9999;
+        }
+        .auth-card {
+            background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            text-align: center; color: white; width: 90%; max-width: 380px; border: 1px solid #334155;
+        }
+        .auth-card h2 { margin-bottom: 8px; font-size: 20px; color: #38bdf8; }
+        .auth-card p { font-size: 13px; color: #94a3b8; margin-bottom: 20px; }
+        .auth-card input {
+            text-align: center; font-size: 20px; margin-bottom: 15px; background: #0f172a; color: white; border: 1px solid #475569;
+        }
+
+        .developer-footer { margin-top: 30px; margin-bottom: 15px; text-align: center; background: transparent; border: none; box-shadow: none; padding: 10px 0; }
+        .developer-text {
+            font-size: 15px; font-weight: 800;
+            background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: block; text-shadow: 0px 1px 2px rgba(0, 0, 0, 0.15);
+        }
+        .developer-link { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: #1e293b; text-decoration: none; border-bottom: 1px solid #d4af37; padding-bottom: 2px; }
+
+        #pdfExportArea { display: none; width: 210mm; background: #fff; color: #000; direction: rtl; }
+        #pdfExportArea * { letter-spacing: normal !important; word-spacing: 2px !important; white-space: normal !important; }
+        .pdf-page { width: 210mm; height: 296mm; padding: 10mm; box-sizing: border-box; background: #fff; page-break-after: always; position: relative; direction: rtl; }
+        .contract-frame { border: 2px solid #000; padding: 8mm; height: 100%; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; }
+        .contract-header-wrapper { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5mm; }
+        .contract-title { text-align: center; font-size: 26px; font-weight: 800; flex-grow: 1; word-spacing: 4px !important; }
+        .pdf-client-photo { width: 28mm; height: 35mm; border: 1.5px solid #000; object-fit: cover; background: #fafafa; }
+        .print-table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; direction: rtl; }
+        .print-table td, .print-table th { border: 1.5px solid #000 !important; padding: 6px 8px; font-size: 13px; text-align: center; vertical-align: middle; }
+        .print-table .label-bg { background-color: #f1f5f9 !important; font-weight: 700; font-size: 13px; white-space: nowrap !important; }
+        .iqrar-header { text-align: center; font-size: 18px; font-weight: 800; margin: 4mm 0 2mm 0; word-spacing: 4px !important; }
+        .items-table { width: 100%; margin-bottom: 4mm; border-collapse: collapse; direction: rtl; }
+        .items-table th, .items-table td { border: 1.5px solid #000 !important; padding: 6px 8px; text-align: center; font-size: 13.5px; }
+        .items-table th { background-color: #f1f5f9 !important; font-weight: 800; }
+        .legal-clause { font-size: 14px; line-height: 1.8; text-align: justify; margin: 4mm 0; font-weight: 600; direction: rtl; }
+        .employee-wrapper { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4mm; font-size: 13.5px; font-weight: bold; }
+        .employee-name-box { border: 1.5px solid #000; padding: 5px 15px; min-width: 150px; text-align: center; display: inline-block; background: #ffffff; border-radius: 4px; font-weight: 800; font-size: 13.5px; }
+        .footer-signatures { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 5mm; margin-bottom: 2mm; }
+        .signature-box { text-align: center; font-size: 13.5px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+        .sig-line { display: block; font-weight: 800; font-size: 13.5px; margin-top: 4px; }
+        .stamp-box { width: 32mm; height: 18mm; border: 1.5px solid #000; border-radius: 4px; margin: 2mm auto 0 auto; }
+        .pdf-docs-title { text-align: center; font-size: 18px; font-weight: 800; margin-bottom: 4mm; border-bottom: 2px solid #000; padding-bottom: 2mm; }
+        .pdf-docs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; height: calc(100% - 15mm); }
+        .pdf-doc-box { border: 1.5px solid #000; height: 110mm; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2mm; box-sizing: border-box; }
+        .pdf-doc-box img { max-width: 100%; max-height: 95mm; object-fit: contain; }
+        .pdf-doc-title { font-size: 13px; font-weight: 700; margin-top: 2mm; text-align: center; }
+        .pdf-batch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm; height: calc(100% - 15mm); }
+        .pdf-batch-box { border: 1.5px solid #000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2mm; box-sizing: border-box; height: 82mm; }
+        .pdf-batch-box.full-width { grid-column: span 2; height: 90mm; }
+        .pdf-batch-box img { max-width: 100%; max-height: 70mm; object-fit: contain; }
+        .pdf-batch-box.full-width img { max-height: 78mm; }
+
+        .saved-contract-item { border: 1px solid var(--border-color); padding: 10px; border-radius: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; }
+        .search-box { margin-bottom: 12px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--accent-color); width: 100%; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div id="authOverlay">
+    <div class="auth-card">
+        <h2>🔒 تسجيل الدخول</h2>
+        <p>يرجى إدخال الرمز السري للدخول للبرنامج</p>
+        <input type="password" id="authPinInput" placeholder="****" maxlength="10" onkeypress="if(event.key==='Enter') verifySystemPin()">
+        <button class="btn btn-primary" style="width:100%; padding: 12px;" onclick="verifySystemPin()">دخول</button>
+    </div>
+</div>
+
+<div class="container">
+    <header>
+        <h1 style="font-size:16px;">عقد بيع - نظام إدارة العقود</h1>
+        <div class="header-btns">
+            <button class="btn btn-secondary" style="padding:6px 10px; font-size:12px;" onclick="openSavedContractsModal()">📂 العقود المحفوظة</button>
+            <button class="btn btn-secondary" style="padding:6px 10px; font-size:12px;" onclick="openSettingsPrompt()">⚙️ الإعدادات</button>
+        </div>
+    </header>
+
+    <div class="stepper">
+        <div class="step active" id="step1-indicator">1. البيانات</div>
+        <div class="step" id="step2-indicator">2. المواد</div>
+        <div class="step" id="step3-indicator">3. المستمسكات</div>
+    </div>
+
+    <form id="contractForm">
+        <input type="hidden" id="editingContractId" value="">
+        <div class="form-section active" id="stage1">
+            <div class="section-title">👤 المرحلة الأولى: معلومات العميل</div>
+
+            <div class="client-photo-uploader">
+                <div class="photo-preview-box" id="prev_client_photo">اختياري</div>
+                <div>
+                    <label style="display:block; margin-bottom:5px;">📷 صورة العميل الشخصية (اختياري):</label>
+                    <button type="button" class="btn btn-secondary" onclick="triggerUpload('doc_photo')">اختر صورة</button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <div class="form-group"><label class="req">السيد/ة</label><input type="text" id="fullName" required></div>
+                    <div class="form-group"><label class="req">اسم الأم</label><input type="text" id="motherName" required></div>
+                    <div class="form-group"><label class="req">نوع العمل</label><input type="text" id="jobType" required></div>
+                    <div class="form-group"><label class="req">الدائرة التابع لها</label><input type="text" id="department" required></div>
+                    <div class="form-group"><label class="req">رقم الهوية</label><input type="text" id="idNumber" required></div>
+                    <div class="form-group"><label class="req">رقم بطاقة السكن</label><input type="text" id="residenceCardNo" required></div>
+                    <div class="form-group"><label class="req">رقم البطاقة التموينية</label><input type="text" id="rationCardNo" required></div>
+                </div>
+                <div>
+                    <div class="form-group"><label class="req">التاريخ</label><input type="text" id="contractDate" required></div>
+                    <div class="form-group"><label class="req">المواليد</label><input type="text" id="birthDate" required></div>
+                    <div class="form-group"><label class="req">عنوان السكن واقرب نقطة</label><input type="text" id="homeAddress" required></div>
+                    <div class="form-group"><label class="req">عنوان الدائرة</label><input type="text" id="deptAddress" required></div>
+                    <div class="form-group"><label class="req">محل وتاريخ الاصدار</label><input type="text" id="idIssueInfo" required></div>
+                    <div class="form-group"><label class="req">تاريخ اصدار بطاقة السكن</label><input type="text" id="residenceIssueDate" required></div>
+                    <div class="form-group"><label class="req">رقم الموبايل</label><input type="tel" id="phone1" required></div>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 10px; background: #eef2ff; padding: 10px; border-radius: 6px;">
+                <label class="req" style="color: var(--accent-color);">👤 حررت من قبل :</label>
+                <input type="text" id="employeeName" placeholder="أدخل الاسم" required>
+            </div>
+
+            <div class="nav-actions">
+                <div></div>
+                <button type="button" class="btn btn-primary" onclick="goToStage(2)">التالي: المواد ❯</button>
+            </div>
+        </div>
+
+        <div class="form-section" id="stage2">
+            <div class="section-title" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>📦 المرحلة الثانية: المواد المباعة</span>
+                <button type="button" class="btn btn-primary" onclick="addItemRow()">+ إضافة مادة</button>
+            </div>
+            
+            <div id="itemsContainer"></div>
+
+            <div class="nav-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStage(1)">❮ السابق</button>
+                <button type="button" class="btn btn-primary" onclick="goToStage(3)">التالي: مستمسكات العميل ❯</button>
+            </div>
+        </div>
+
+        <div class="form-section" id="stage3">
+            <div class="section-title">🖼️ المرحلة الثالثة: مستمسكات العميل (اختياري)</div>
+
+            <div class="batch-uploader-box">
+                <h4 style="color:#2563eb; margin-bottom:5px;">⚡ رفع المستمسكات الموحدة بضغطة واحدة (صفحة خاصة)</h4>
+                <p style="font-size:12px; color:#64748b; margin-bottom:10px;">حدد الصور الـ 5 معاً لدمجها بورقة واحدة احترافية في الـ PDF:</p>
+                <button type="button" class="btn btn-primary" onclick="triggerUpload('batch_docs_input')">📁 اختيار المستمسكات دفعة واحدة</button>
+                <input type="file" id="batch_docs_input" class="file-input" accept="image/*" multiple onchange="handleBatchDocsUpload(this)">
+            </div>
+
+            <div class="docs-grid">
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_id_front')" id="prev_doc_id_front"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-blue">هوية وجه</div>
+                    <input type="file" id="doc_id_front" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_id_front')">
+                </div>
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_id_back')" id="prev_doc_id_back"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-blue">هوية ظهر</div>
+                    <input type="file" id="doc_id_back" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_id_back')">
+                </div>
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_stmt')" id="prev_doc_stmt"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-green">استمرارية</div>
+                    <input type="file" id="doc_stmt" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_stmt')">
+                </div>
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_photo')" id="prev_doc_photo"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-teal">صورة شخصية</div>
+                    <input type="file" id="doc_photo" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_photo')">
+                </div>
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_extra1')" id="prev_doc_extra1"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-red">مستند إضافي 1</div>
+                    <input type="file" id="doc_extra1" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_extra1')">
+                </div>
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_extra2')" id="prev_doc_extra2"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-red">مستند إضافي 2</div>
+                    <input type="file" id="doc_extra2" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_extra2')">
+                </div>
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_extra3')" id="prev_doc_extra3"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-red">مستند إضافي 3</div>
+                    <input type="file" id="doc_extra3" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_extra3')">
+                </div>
+                <div class="doc-card">
+                    <div class="doc-preview" onclick="triggerUpload('doc_extra4')" id="prev_doc_extra4"><span>انقر للرفع</span></div>
+                    <div class="doc-label bg-red">مستند إضافي 4</div>
+                    <input type="file" id="doc_extra4" class="file-input" accept="image/*" onchange="previewFile(this, 'prev_doc_extra4')">
+                </div>
+            </div>
+
+            <div class="nav-actions" style="margin-top:20px;">
+                <button type="button" class="btn btn-secondary" onclick="goToStage(2)">❮ السابق</button>
+                <button type="submit" class="btn btn-success" id="saveBtn">💾 حفظ وتصدير ملف PDF بالكامل</button>
+                <button type="button" class="btn btn-danger" onclick="resetForm()">✖ إغلاق وإلغاء</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="developer-footer">
+        <span class="developer-text">المبرمج محمد انس</span>
+        <a href="https://instagram.com/ot_tv" target="_blank" class="developer-link">انستا ot_tv 🔗</a>
+    </div>
+</div>
+
+<div class="modal" id="settingsModal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:15px;">⚙️ الإعدادات</h3>
+        <div class="form-group"><label>Bot Token</label><input type="text" id="cfg_token"></div>
+        <div class="form-group"><label>Chat ID</label><input type="text" id="cfg_chatId"></div>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-color);">
+        <div class="form-group"><label>🔑 رمز واجهة التطبيق</label><input type="text" id="cfg_pin"></div>
+        <div class="form-group"><label>⚙️ رمز الدخول للإعدادات</label><input type="text" id="cfg_settings_pin"></div>
+        <div style="display:flex; justify-content:space-between; margin-top:20px;">
+            <button class="btn btn-secondary" onclick="closeSettings()">إلغاء</button>
+            <button class="btn btn-primary" onclick="saveSettings()">حفظ</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="savedContractsModal">
+    <div class="modal-content">
+        <h3 style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+            <span>📂 العقود المحفوظة بالتطبيق</span>
+            <button class="btn btn-danger" style="padding:4px 8px; font-size:12px;" onclick="closeSavedContractsModal()">✖</button>
+        </h3>
+        <input type="text" id="searchContractInput" class="search-box" placeholder="🔍 بحث سريع باسم العقد أو العميل..." oninput="filterContracts()">
+        <div id="savedContractsList">جاري التحميل...</div>
+    </div>
+</div>
+
+<div id="pdfExportArea">
+    <div class="pdf-page">
+        <div class="contract-frame">
+            <div>
+                <div class="contract-header-wrapper">
+                    <div style="width: 28mm;"></div>
+                    <div class="contract-title">عقد&nbsp;بيع</div>
+                    <img id="p_client_photo_head" class="pdf-client-photo" src="" alt="صورة العميل">
+                </div>
+
+                <table class="print-table">
+                    <tr>
+                        <td class="label-bg" style="width: 15%;">السيد&nbsp;/&nbsp;ة</td>
+                        <td id="p_fullName" style="width: 45%; font-weight: bold; font-size: 14px;"></td>
+                        <td class="label-bg" style="width: 12%;">التاريخ</td>
+                        <td id="p_date" style="width: 28%;"></td>
+                    </tr>
+                    <tr>
+                        <td class="label-bg">اسم&nbsp;الأم</td>
+                        <td id="p_motherName"></td>
+                        <td class="label-bg">المواليد</td>
+                        <td id="p_birthDate"></td>
+                    </tr>
+                    <tr>
+                        <td class="label-bg">نوع&nbsp;العمل</td>
+                        <td id="p_jobType"></td>
+                        <td class="label-bg">العنوان</td>
+                        <td id="p_address"></td>
+                    </tr>
+                    <tr>
+                        <td class="label-bg">الدائرة</td>
+                        <td id="p_dept"></td>
+                        <td class="label-bg">عنوان&nbsp;الدائرة</td>
+                        <td id="p_deptAddress"></td>
+                    </tr>
+                    <tr>
+                        <td class="label-bg">رقم&nbsp;الهوية</td>
+                        <td id="p_idNo"></td>
+                        <td class="label-bg">محل&nbsp;وتاريخ&nbsp;الإصدار</td>
+                        <td id="p_idInfo"></td>
+                    </tr>
+                    <tr>
+                        <td class="label-bg">بطاقة&nbsp;السكن</td>
+                        <td id="p_residenceNo"></td>
+                        <td class="label-bg">تاريخ&nbsp;إصدارها</td>
+                        <td id="p_residenceDate"></td>
+                    </tr>
+                    <tr>
+                        <td class="label-bg">البطاقة&nbsp;التموينية</td>
+                        <td id="p_rationNo"></td>
+                        <td class="label-bg">رقم&nbsp;الموبايل</td>
+                        <td id="p_phones"></td>
+                    </tr>
+                </table>
+                
+                <div class="iqrar-header">م&nbsp;/&nbsp;إقرار</div>
+                <div style="font-size: 13.5px; font-weight: bold; margin-bottom: 3mm;">إني الموقع أدناه أقر باستلامي المواد المدرجة أدناه :-</div>
+                
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%;">ت</th>
+                            <th style="width: 52%;">المادة والتفاصيل</th>
+                            <th style="width: 18%;">العدد</th>
+                            <th style="width: 22%;">السعر</th>
+                        </tr>
+                    </thead>
+                    <tbody id="p_itemsBody"></tbody>
+                </table>
+                
+                <div class="legal-clause">
+                    من السيد <strong>محمود أحمد محمود</strong> صاحب <strong>معرض زووم</strong> على أن أسدد ما فيه من مستحقات مالية إلى المعرض بدون إنذار أو تبليغ يوجه لي ، وبعد مرور شهر عن تأخير تسديد أي قسط في المدة المقررة له بدون علم مدير المعرض تصبح جميع الأقساط واجبة الدفع نقداً دفعة واحدة وبخلافه أتحمل كافة التبعات القانونية والمالية والمصاريف المترتبة عن إقامة الدعوى وأجور المحامين ولأجله وقعت .
+                </div>
+            </div>
+
+            <div>
+                <div class="footer-signatures">
+                    <div class="signature-box">
+                        <div>اسم المشتري وتوقيعه</div>
+                        <div class="sig-line" id="p_signatureName"></div>
+                    </div>
+                    <div class="signature-box">
+                        <div>البصمة</div>
+                        <div class="stamp-box"></div>
+                    </div>
+                </div>
+
+                <div class="employee-wrapper">
+                    <span>حررت من قبل :</span>
+                    <div class="employee-name-box" id="p_employeeNameVal">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pdf-page" id="pdf_batch_page" style="display:none;">
+        <div class="contract-frame">
+            <div style="height: 100%;">
+                <div class="pdf-docs-title">مستمسكات العميل المدمجة (هوية - سكن - تموينية)</div>
+                <div class="pdf-batch-grid">
+                    <div class="pdf-batch-box"><img id="p_batch_id_front" src="" alt="-"><div class="pdf-doc-title">هوية الأحوال / البطاقة الوطنية (وجه)</div></div>
+                    <div class="pdf-batch-box"><img id="p_batch_id_back" src="" alt="-"><div class="pdf-doc-title">هوية الأحوال / البطاقة الوطنية (ظهر)</div></div>
+                    <div class="pdf-batch-box"><img id="p_batch_res_front" src="" alt="-"><div class="pdf-doc-title">بطاقة السكن (وجه)</div></div>
+                    <div class="pdf-batch-box"><img id="p_batch_res_back" src="" alt="-"><div class="pdf-doc-title">بطاقة السكن (ظهر)</div></div>
+                    <div class="pdf-batch-box full-width"><img id="p_batch_ration" src="" alt="-"><div class="pdf-doc-title">البطاقة التموينية</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pdf-page">
+        <div class="contract-frame">
+            <div style="height: 100%;">
+                <div class="pdf-docs-title">مستندات ووثائق العميل المرفقة (الصفحة 1 من 2)</div>
+                <div class="pdf-docs-grid">
+                    <div class="pdf-doc-box"><img id="p_img_id_front" src="" alt="-"><div class="pdf-doc-title">هوية وجه</div></div>
+                    <div class="pdf-doc-box"><img id="p_img_id_back" src="" alt="-"><div class="pdf-doc-title">هوية ظهر</div></div>
+                    <div class="pdf-doc-box"><img id="p_img_stmt" src="" alt="-"><div class="pdf-doc-title">كتاب استمرارية</div></div>
+                    <div class="pdf-doc-box"><img id="p_img_photo" src="" alt="-"><div class="pdf-doc-title">صورة شخصية</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="pdf-page">
+        <div class="contract-frame">
+            <div style="height: 100%;">
+                <div class="pdf-docs-title">مستندات ووثائق العميل الإضافية (الصفحة 2 من 2)</div>
+                <div class="pdf-docs-grid">
+                    <div class="pdf-doc-box"><img id="p_img_extra1" src="" alt="-"><div class="pdf-doc-title">مستند إضافي 1</div></div>
+                    <div class="pdf-doc-box"><img id="p_img_extra2" src="" alt="-"><div class="pdf-doc-title">مستند إضافي 2</div></div>
+                    <div class="pdf-doc-box"><img id="p_img_extra3" src="" alt="-"><div class="pdf-doc-title">مستند إضافي 3</div></div>
+                    <div class="pdf-doc-box"><img id="p_img_extra4" src="" alt="-"><div class="pdf-doc-title">مستند إضافي 4</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let uploadedDocsData = {}; 
+    let batchDocsData = [];
+    let itemCounter = 0;
+    let db;
+    let allContractsCache = [];
+
+    function safeText(str) { return !str ? '' : String(str).replace(/ /g, '\u00A0'); }
+
+    function compressImage(base64Str, maxWidth = 600, quality = 0.5) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.src = base64Str;
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = () => resolve(base64Str);
+        });
+    }
+
+    function verifySystemPin() {
+        const inputPin = document.getElementById('authPinInput').value.trim();
+        const cfg = getStoredSettings();
+        if (inputPin === cfg.pin) {
+            document.getElementById('authOverlay').style.display = 'none';
+        } else {
+            alert('الرمز السري غير صحيح!');
+            document.getElementById('authPinInput').value = '';
+        }
+    }
+
+    function initDB() {
+        const request = indexedDB.open("ContractsDB", 2);
+        request.onupgradeneeded = function(e) {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains("contracts")) {
+                db.createObjectStore("contracts", { keyPath: "id", autoIncrement: true });
+            }
+        };
+        request.onsuccess = function(e) { 
+            db = e.target.result; 
+        };
+    }
+    initDB();
+
+    function initDate() {
+        const now = new Date();
+        document.getElementById('contractDate').value = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,'0') + "-" + String(now.getDate()).padStart(2,'0') + " " + String(now.getHours()).padStart(2,'0') + ":" + String(now.getMinutes()).padStart(2,'0');
+    }
+
+    window.onload = function() {
+        initDate();
+        addItemRow();
+        addItemRow();
+    };
+
+    function addItemRow(name = '', qty = '', price = '') {
+        itemCounter++;
+        const container = document.getElementById('itemsContainer');
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.id = `item_row_${itemCounter}`;
+        div.innerHTML = `
+            <div class="form-group" style="flex:3; margin-bottom:0;">
+                <input type="text" class="item-name-input" value="${name}" placeholder="اسم المادة ${itemCounter}" required>
+            </div>
+            <div class="form-group" style="flex:1; margin-bottom:0;">
+                <input type="text" class="item-qty-input" value="${qty}" placeholder="العدد">
+            </div>
+            <div class="form-group" style="flex:1.5; margin-bottom:0;">
+                <input type="text" class="item-price-input" value="${price}" placeholder="السعر">
+            </div>
+            <button type="button" class="btn-remove-item" onclick="removeItemRow('${div.id}')">حذف</button>
+        `;
+        container.appendChild(div);
+    }
+
+    function removeItemRow(rowId) {
+        const row = document.getElementById(rowId);
+        if(row) row.remove();
+    }
+
+    function goToStage(stageNum) {
+        const currentStageEl = document.querySelector('.form-section.active');
+        const inputs = currentStageEl.querySelectorAll('input[required]');
+        
+        for (let input of inputs) {
+            if (!input.checkValidity()) {
+                input.reportValidity();
+                return;
+            }
+        }
+
+        document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+
+        document.getElementById(`stage${stageNum}`).classList.add('active');
+        document.getElementById(`step${stageNum}-indicator`).classList.add('active');
+
+        for(let i=1; i<stageNum; i++) {
+            document.getElementById(`step${i}-indicator`).classList.add('completed');
+        }
+    }
+
+    function triggerUpload(inputId) { document.getElementById(inputId).click(); }
+    
+    function previewFile(input, previewId) {
+        const file = input.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const compressed = await compressImage(e.target.result);
+                const prevDiv = document.getElementById(previewId);
+                if(prevDiv) {
+                    prevDiv.style.backgroundImage = `url('${compressed}')`;
+                    const span = prevDiv.querySelector('span');
+                    if(span) span.style.display = 'none';
+                    if(previewId === 'prev_doc_photo') {
+                        const topPrev = document.getElementById('prev_client_photo');
+                        topPrev.style.backgroundImage = `url('${compressed}')`;
+                        topPrev.innerText = '';
+                    }
+                }
+                uploadedDocsData[input.id] = compressed;
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function handleBatchDocsUpload(input) {
+        const files = Array.from(input.files);
+        if(files.length === 0) return;
+        
+        batchDocsData = [];
+        let loadedCount = 0;
+
+        files.slice(0, 5).forEach((file, index) => {
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const compressed = await compressImage(e.target.result);
+                batchDocsData[index] = compressed;
+                loadedCount++;
+                if(loadedCount === Math.min(files.length, 5)) {
+                    alert(`تم رفع المستمسكات المدمجة بنجاح.`);
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function resetForm() {
+        document.getElementById('contractForm').reset();
+        document.getElementById('editingContractId').value = '';
+        uploadedDocsData = {};
+        batchDocsData = [];
+        document.querySelectorAll('.doc-preview, .photo-preview-box').forEach(div => {
+            div.style.backgroundImage = 'none';
+            const span = div.querySelector('span');
+            if(span) span.style.display = 'inline';
+        });
+        document.getElementById('prev_client_photo').innerText = 'اختياري';
+        document.getElementById('itemsContainer').innerHTML = '';
+        itemCounter = 0;
+        addItemRow();
+        addItemRow();
+        initDate();
+        goToStage(1);
+    }
+
+    function getStoredSettings() {
+        return {
+            token: localStorage.getItem('tg_token') || '',
+            chatId: localStorage.getItem('tg_chatId') || '',
+            pin: localStorage.getItem('sys_pin') || '1234',
+            settingsPin: localStorage.getItem('settings_pin') || '5555'
+        };
+    }
+
+    function openSettingsPrompt() {
+        const cfg = getStoredSettings();
+        const inputPin = prompt('الرمز السري للدخول للإعدادات:');
+        if (inputPin === cfg.settingsPin) {
+            document.getElementById('cfg_token').value = cfg.token;
+            document.getElementById('cfg_chatId').value = cfg.chatId;
+            document.getElementById('cfg_pin').value = cfg.pin;
+            document.getElementById('cfg_settings_pin').value = cfg.settingsPin;
+            document.getElementById('settingsModal').style.display = 'flex';
+        } else if(inputPin !== null) {
+            alert('رمز الإعدادات خاطئ!');
+        }
+    }
+
+    function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+
+    function saveSettings() {
+        localStorage.setItem('tg_token', document.getElementById('cfg_token').value.trim());
+        localStorage.setItem('tg_chatId', document.getElementById('cfg_chatId').value.trim());
+        localStorage.setItem('sys_pin', document.getElementById('cfg_pin').value.trim());
+        localStorage.setItem('settings_pin', document.getElementById('cfg_settings_pin').value.trim());
+        alert('تم حفظ الإعدادات والرموز السرية بنجاح!');
+        closeSettings();
+    }
+
+    function saveContractToLocalDB(contractData) {
+        return new Promise((resolve, reject) => {
+            if(!db) return reject("Database not initialized");
+            const tx = db.transaction("contracts", "readwrite");
+            const store = tx.objectStore("contracts");
+            let req;
+            if (contractData.id) {
+                req = store.put({ ...contractData, savedAt: contractData.savedAt || new Date().toISOString() });
+            } else {
+                req = store.add({ ...contractData, savedAt: new Date().toISOString() });
+            }
+            req.onsuccess = () => resolve();
+            req.onerror = (e) => reject(e);
+        });
+    }
+
+    function openSavedContractsModal() {
+        document.getElementById('savedContractsModal').style.display = 'flex';
+        document.getElementById('searchContractInput').value = '';
+        loadSavedContracts();
+    }
+
+    function closeSavedContractsModal() {
+        document.getElementById('savedContractsModal').style.display = 'none';
+    }
+
+    function loadSavedContracts() {
+        const listDiv = document.getElementById('savedContractsList');
+        listDiv.innerHTML = 'جاري التحميل...';
+        
+        if(!db) {
+            setTimeout(loadSavedContracts, 200);
+            return;
+        }
+
+        const tx = db.transaction("contracts", "readonly");
+        const store = tx.objectStore("contracts");
+        const req = store.openCursor(null, 'prev');
+        allContractsCache = [];
+
+        req.onsuccess = function(e) {
+            const cursor = e.target.result;
+            if (cursor) {
+                const item = cursor.value;
+                allContractsCache.push({
+                    id: item.id,
+                    fullName: item.fullName,
+                    contractDate: item.contractDate,
+                    phone1: item.phone1
+                });
+                cursor.continue();
+            } else {
+                renderContractsList(allContractsCache);
+            }
+        };
+
+        req.onerror = function() {
+            listDiv.innerHTML = '<div style="color:red; text-align:center;">حدث خطأ أثناء تحميل العقود</div>';
+        };
+    }
+
+    function renderContractsList(list) {
+        const listDiv = document.getElementById('savedContractsList');
+        listDiv.innerHTML = '';
+        if(list.length === 0) {
+            listDiv.innerHTML = '<div style="text-align:center; padding:15px; color:#64748b;">لا توجد عقود محفوظة.</div>';
+            return;
+        }
+        list.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'saved-contract-item';
+            row.innerHTML = `
+                <div>
+                    <strong>${item.fullName}</strong><br>
+                    <small style="color:#64748b;">${item.contractDate}</small>
+                </div>
+                <div style="display:flex; gap:5px;">
+                    <button class="btn btn-warning" style="padding:4px 8px; font-size:12px;" onclick='editContract(${item.id})'>✏️ تعديل</button>
+                    <button class="btn btn-primary" style="padding:4px 8px; font-size:12px;" onclick='exportSinglePDF(${item.id})'>PDF</button>
+                </div>
+            `;
+            listDiv.appendChild(row);
+        });
+    }
+
+    function editContract(id) {
+        const tx = db.transaction("contracts", "readonly");
+        const store = tx.objectStore("contracts");
+        const req = store.get(id);
+        req.onsuccess = function() {
+            const data = req.result;
+            if(!data) return;
+
+            document.getElementById('editingContractId').value = data.id;
+            document.getElementById('fullName').value = data.fullName || '';
+            document.getElementById('motherName').value = data.motherName || '';
+            document.getElementById('jobType').value = data.jobType || '';
+            document.getElementById('department').value = data.department || '';
+            document.getElementById('idNumber').value = data.idNumber || '';
+            document.getElementById('residenceCardNo').value = data.residenceCardNo || '';
+            document.getElementById('rationCardNo').value = data.rationCardNo || '';
+            document.getElementById('phone1').value = data.phone1 || '';
+            document.getElementById('contractDate').value = data.contractDate || '';
+            document.getElementById('birthDate').value = data.birthDate || '';
+            document.getElementById('homeAddress').value = data.homeAddress || '';
+            document.getElementById('deptAddress').value = data.deptAddress || '';
+            document.getElementById('idIssueInfo').value = data.idIssueInfo || '';
+            document.getElementById('residenceIssueDate').value = data.residenceIssueDate || '';
+            document.getElementById('employeeName').value = data.employeeName || '';
+
+            document.getElementById('itemsContainer').innerHTML = '';
+            itemCounter = 0;
+            if(data.items && data.items.length > 0) {
+                data.items.forEach(it => {
+                    addItemRow(it.name || '', it.qty || '', it.price || '');
+                });
+            } else {
+                addItemRow();
+            }
+
+            uploadedDocsData = data.uploadedDocsData || {};
+            batchDocsData = data.batchDocsData || [];
+
+            Object.keys(uploadedDocsData).forEach(key => {
+                const prevId = key.replace('doc_', 'prev_doc_');
+                const prevDiv = document.getElementById(prevId);
+                if(prevDiv) {
+                    prevDiv.style.backgroundImage = `url('${uploadedDocsData[key]}')`;
+                    const span = prevDiv.querySelector('span');
+                    if(span) span.style.display = 'none';
+                }
+            });
+
+            if(uploadedDocsData['doc_photo']) {
+                const topPrev = document.getElementById('prev_client_photo');
+                topPrev.style.backgroundImage = `url('${uploadedDocsData['doc_photo']}')`;
+                topPrev.innerText = '';
+            }
+
+            closeSavedContractsModal();
+            goToStage(1);
+            alert('تم تحميل العقد للتعديل بنجاح!');
+        };
+    }
+
+    function filterContracts() {
+        const query = document.getElementById('searchContractInput').value.trim().toLowerCase();
+        const filtered = allContractsCache.filter(item => 
+            (item.fullName && item.fullName.toLowerCase().includes(query)) ||
+            (item.contractDate && item.contractDate.includes(query))
+        );
+        renderContractsList(filtered);
+    }
+
+    function exportSinglePDF(id) {
+        const tx = db.transaction("contracts", "readonly");
+        const store = tx.objectStore("contracts");
+        const req = store.get(id);
+        req.onsuccess = function() {
+            const data = req.result;
+            uploadedDocsData = data.uploadedDocsData || {};
+            batchDocsData = data.batchDocsData || [];
+            populatePdfArea(data);
+            generateAndDownloadPDF(data);
+        };
+    }
+
+    document.getElementById('contractForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const saveBtn = document.getElementById('saveBtn');
+        saveBtn.innerText = "⏳ جاري الحفظ والتصدير...";
+        saveBtn.disabled = true;
+
+        const editingId = document.getElementById('editingContractId').value;
+
+        const itemRows = document.querySelectorAll('#itemsContainer .item-row');
+        const itemsList = [];
+        itemRows.forEach(row => {
+            const name = row.querySelector('.item-name-input').value.trim();
+            const qty = row.querySelector('.item-qty-input').value.trim();
+            const price = row.querySelector('.item-price-input').value.trim();
+            if(name !== '') {
+                itemsList.push({ name, qty, price });
+            }
+        });
+
+        const data = {
+            fullName: document.getElementById('fullName').value,
+            motherName: document.getElementById('motherName').value,
+            jobType: document.getElementById('jobType').value,
+            department: document.getElementById('department').value,
+            idNumber: document.getElementById('idNumber').value,
+            residenceCardNo: document.getElementById('residenceCardNo').value,
+            rationCardNo: document.getElementById('rationCardNo').value,
+            phone1: document.getElementById('phone1').value,
+            contractDate: document.getElementById('contractDate').value,
+            birthDate: document.getElementById('birthDate').value,
+            homeAddress: document.getElementById('homeAddress').value,
+            deptAddress: document.getElementById('deptAddress').value,
+            idIssueInfo: document.getElementById('idIssueInfo').value,
+            residenceIssueDate: document.getElementById('residenceIssueDate').value,
+            employeeName: document.getElementById('employeeName').value,
+            items: itemsList,
+            uploadedDocsData: uploadedDocsData,
+            batchDocsData: batchDocsData
+        };
+
+        if (editingId) {
+            data.id = parseInt(editingId);
+        }
+
+        try {
+            await saveContractToLocalDB(data);
+            populatePdfArea(data);
+            
+            // إرسال كتل الأوامر بشكل منفصل لتفادي التجمد
+            setTimeout(() => {
+                generateAndDownloadPDF(data);
+                saveBtn.innerText = "💾 حفظ وتصدير ملف PDF بالكامل";
+                saveBtn.disabled = false;
+                resetForm();
+            }, 100);
+
+        } catch (err) {
+            alert('حدث خطأ أثناء الحفظ');
+            saveBtn.innerText = "💾 حفظ وتصدير ملف PDF بالكامل";
+            saveBtn.disabled = false;
+        }
+    });
+
+    async function generateAndDownloadPDF(data) {
+        const pdfExportContainer = document.getElementById('pdfExportArea');
+        pdfExportContainer.style.display = 'block';
+
+        const pdfOptions = {
+            margin: [0, 0, 0, 0],
+            filename: `عقد_${data.fullName}.pdf`,
+            image: { type: 'jpeg', quality: 0.90 },
+            html2canvas: { 
+                scale: 1.5, 
+                useCORS: true, 
+                scrollX: 0, 
+                scrollY: 0,
+                letterRendering: true
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        try {
+            const pdfWorker = html2pdf().set(pdfOptions).from(pdfExportContainer);
+            const pdfBlob = await pdfWorker.output('blob');
+            const pdfFileName = `عقد_${data.fullName}.pdf`;
+
+            const cfg = getStoredSettings();
+            if (cfg.token && cfg.chatId) {
+                sendPdfToTelegram(cfg, pdfBlob, pdfFileName, data);
+            }
+
+            // إذا كان التطبيق يعمل داخل تطبيق أندرويد الأصلي (WebView) نحفظ الملف مباشرة عبر الجسر البرمجي
+            if (window.AndroidBridge && typeof window.AndroidBridge.savePdfBase64 === 'function') {
+                const reader = new FileReader();
+                reader.onload = function() {
+                    const base64data = reader.result.split(',')[1];
+                    try {
+                        window.AndroidBridge.savePdfBase64(base64data, pdfFileName);
+                    } catch (bridgeErr) {
+                        console.error('AndroidBridge Save Error:', bridgeErr);
+                    }
+                };
+                reader.readAsDataURL(pdfBlob);
+            } else {
+                // السلوك الأصلي عند التشغيل من متصفح عادي (بدون تغيير)
+                await pdfWorker.save();
+            }
+        } catch (err) {
+            console.error('PDF Error:', err);
+        } finally {
+            pdfExportContainer.style.display = 'none';
+        }
+    }
+
+    function populatePdfArea(item) {
+        document.getElementById('p_fullName').innerText = safeText(item.fullName);
+        document.getElementById('p_date').innerText = safeText(item.contractDate);
+        document.getElementById('p_motherName').innerText = safeText(item.motherName);
+        document.getElementById('p_birthDate').innerText = safeText(item.birthDate);
+        document.getElementById('p_jobType').innerText = safeText(item.jobType);
+        document.getElementById('p_address').innerText = safeText(item.homeAddress || '');
+        document.getElementById('p_dept').innerText = safeText(item.department);
+        document.getElementById('p_deptAddress').innerText = safeText(item.deptAddress);
+        document.getElementById('p_idNo').innerText = safeText(item.idNumber);
+        document.getElementById('p_idInfo').innerText = safeText(item.idIssueInfo);
+        document.getElementById('p_residenceNo').innerText = safeText(item.residenceCardNo);
+        document.getElementById('p_residenceDate').innerText = safeText(item.residenceIssueDate);
+        document.getElementById('p_rationNo').innerText = safeText(item.rationCardNo);
+        document.getElementById('p_phones').innerText = safeText(item.phone1 || '-');
+
+        document.getElementById('p_employeeNameVal').innerText = safeText(item.employeeName || '-');
+
+        const photoSrc = (item.uploadedDocsData && item.uploadedDocsData['doc_photo']) || uploadedDocsData['doc_photo'] || '';
+        document.getElementById('p_client_photo_head').src = photoSrc;
+
+        const itemsTbody = document.getElementById('p_itemsBody');
+        itemsTbody.innerHTML = '';
+        if(item.items && item.items.length > 0) {
+            item.items.forEach((it, idx) => { 
+                const nameVal = typeof it === 'object' ? it.name : it;
+                const qtyVal = typeof it === 'object' ? (it.qty || '-') : '-';
+                const priceVal = typeof it === 'object' ? (it.price || '-') : '-';
+                itemsTbody.innerHTML += `<tr><td>${idx + 1}</td><td>${safeText(nameVal)}</td><td>${safeText(qtyVal)}</td><td>${safeText(priceVal)}</td></tr>`; 
+            });
+        } else {
+            itemsTbody.innerHTML = `<tr><td>1</td><td>-</td><td>-</td><td>-</td></tr>`;
+        }
+        document.getElementById('p_signatureName').innerText = safeText(item.fullName);
+
+        const bDocs = item.batchDocsData || batchDocsData || [];
+        const batchPage = document.getElementById('pdf_batch_page');
+        if(bDocs && bDocs.length > 0) {
+            batchPage.style.display = 'block';
+            document.getElementById('p_batch_id_front').src = bDocs[0] || '';
+            document.getElementById('p_batch_id_back').src = bDocs[1] || '';
+            document.getElementById('p_batch_res_front').src = bDocs[2] || '';
+            document.getElementById('p_batch_res_back').src = bDocs[3] || '';
+            document.getElementById('p_batch_ration').src = bDocs[4] || '';
+        } else {
+            batchPage.style.display = 'none';
+        }
+
+        const docs = item.uploadedDocsData || uploadedDocsData;
+        
+        document.getElementById('p_img_id_front').src = docs['doc_id_front'] || '';
+        document.getElementById('p_img_id_back').src = docs['doc_id_back'] || '';
+        document.getElementById('p_img_stmt').src = docs['doc_stmt'] || '';
+        document.getElementById('p_img_photo').src = photoSrc;
+
+        document.getElementById('p_img_extra1').src = docs['doc_extra1'] || '';
+        document.getElementById('p_img_extra2').src = docs['doc_extra2'] || '';
+        document.getElementById('p_img_extra3').src = docs['doc_extra3'] || '';
+        document.getElementById('p_img_extra4').src = docs['doc_extra4'] || '';
+    }
+
+    function sendPdfToTelegram(cfg, pdfBlob, fileName, data) {
+        let formData = new FormData();
+        formData.append('chat_id', cfg.chatId);
+        formData.append('document', pdfBlob, fileName);
+        formData.append('caption', `📄 *عقد بيع (PDF متكامل)*\n👤 الزبون: ${data.fullName}\n📞 الهاتف: ${data.phone1}\n👨‍💼 حررت من قبل: ${data.employeeName || 'غير محدد'}`);
+
+        fetch(`https://api.telegram.org/bot${cfg.token}/sendDocument`, {
+            method: 'POST',
+            body: formData
+        }).catch(err => console.error('Telegram Send Error:', err));
+    }
+</script>
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('sw.js').catch(function(err) {
+                console.log('Service Worker registration failed:', err);
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
