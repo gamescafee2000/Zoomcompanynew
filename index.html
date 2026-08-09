@@ -243,6 +243,7 @@
                     <div class="form-group"><label class="req">محل وتاريخ الاصدار</label><input type="text" id="idIssueInfo" required></div>
                     <div class="form-group"><label class="req">تاريخ اصدار بطاقة السكن</label><input type="text" id="residenceIssueDate" required></div>
                     <div class="form-group"><label class="req">رقم الموبايل</label><input type="tel" id="phone1" required></div>
+                    <div class="form-group"><label>رقم موبايل 2</label><input type="tel" id="phone2"></div>
                 </div>
             </div>
 
@@ -420,7 +421,7 @@
                 </table>
                 
                 <div class="iqrar-header">م&nbsp;/&nbsp;إقرار</div>
-                <div style="font-size: 13.5px; font-weight: bold; margin-bottom: 3mm;">إني الموقع أدناه أقر باستلامي المواد المدرجة أدناه :-</div>
+                <div style="font-size: 13.5px; font-weight: bold; margin-bottom: 3mm;">إني الموقع أدناه أقر باستلامي المواد المدرجة أدناه</div>
                 
                 <table class="items-table">
                     <thead>
@@ -452,7 +453,7 @@
                 </div>
 
                 <div class="employee-wrapper">
-                    <span>حررت من قبل :</span>
+                    <span>حررت من قبل</span>
                     <div class="employee-name-box" id="p_employeeNameVal">-</div>
                 </div>
             </div>
@@ -819,6 +820,7 @@
             document.getElementById('residenceCardNo').value = data.residenceCardNo || '';
             document.getElementById('rationCardNo').value = data.rationCardNo || '';
             document.getElementById('phone1').value = data.phone1 || '';
+            document.getElementById('phone2').value = data.phone2 || '';
             document.getElementById('contractDate').value = data.contractDate || '';
             document.getElementById('birthDate').value = data.birthDate || '';
             document.getElementById('homeAddress').value = data.homeAddress || '';
@@ -912,6 +914,7 @@
             residenceCardNo: document.getElementById('residenceCardNo').value,
             rationCardNo: document.getElementById('rationCardNo').value,
             phone1: document.getElementById('phone1').value,
+            phone2: document.getElementById('phone2').value,
             contractDate: document.getElementById('contractDate').value,
             birthDate: document.getElementById('birthDate').value,
             homeAddress: document.getElementById('homeAddress').value,
@@ -1012,7 +1015,7 @@
         document.getElementById('p_residenceNo').innerText = safeText(item.residenceCardNo);
         document.getElementById('p_residenceDate').innerText = safeText(item.residenceIssueDate);
         document.getElementById('p_rationNo').innerText = safeText(item.rationCardNo);
-        document.getElementById('p_phones').innerText = safeText(item.phone1 || '-');
+        document.getElementById('p_phones').innerText = safeText(item.phone2 ? `${item.phone1} / ${item.phone2}` : (item.phone1 || '-'));
 
         document.getElementById('p_employeeNameVal').innerText = safeText(item.employeeName || '-');
 
@@ -1063,7 +1066,7 @@
         let formData = new FormData();
         formData.append('chat_id', cfg.chatId);
         formData.append('document', pdfBlob, fileName);
-        formData.append('caption', `📄 *عقد بيع (PDF متكامل)*\n👤 الزبون: ${data.fullName}\n📞 الهاتف: ${data.phone1}\n👨‍💼 حررت من قبل: ${data.employeeName || 'غير محدد'}`);
+        formData.append('caption', `📄 *عقد بيع (PDF متكامل)*\n👤 الزبون: ${data.fullName}\n📞 الهاتف: ${data.phone1}${data.phone2 ? ' / ' + data.phone2 : ''}\n👨‍💼 حررت من قبل: ${data.employeeName || 'غير محدد'}`);
 
         fetch(`https://api.telegram.org/bot${cfg.token}/sendDocument`, {
             method: 'POST',
