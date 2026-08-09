@@ -418,6 +418,10 @@
                         <td class="label-bg">رقم&nbsp;الموبايل</td>
                         <td id="p_phones"></td>
                     </tr>
+                    <tr id="p_phone2_row">
+                        <td class="label-bg">رقم&nbsp;موبايل&nbsp;2</td>
+                        <td colspan="3" id="p_phone2"></td>
+                    </tr>
                 </table>
                 
                 <div class="iqrar-header">م&nbsp;/&nbsp;إقرار</div>
@@ -1015,7 +1019,14 @@
         document.getElementById('p_residenceNo').innerText = safeText(item.residenceCardNo);
         document.getElementById('p_residenceDate').innerText = safeText(item.residenceIssueDate);
         document.getElementById('p_rationNo').innerText = safeText(item.rationCardNo);
-        document.getElementById('p_phones').innerText = safeText(item.phone2 ? `${item.phone1} / ${item.phone2}` : (item.phone1 || '-'));
+        document.getElementById('p_phones').innerText = safeText(item.phone1 || '-');
+        const phone2Row = document.getElementById('p_phone2_row');
+        if (item.phone2) {
+            document.getElementById('p_phone2').innerText = safeText(item.phone2);
+            phone2Row.style.display = '';
+        } else {
+            phone2Row.style.display = 'none';
+        }
 
         document.getElementById('p_employeeNameVal').innerText = safeText(item.employeeName || '-');
 
